@@ -16,8 +16,7 @@ import { AuditLog } from "./AuditLog";
 
 const ROLES: Array<{ value: Role; label: string }> = [
   { value: "reader", label: "reader — чтение" },
-  { value: "researcher", label: "researcher — проверки, предложение" },
-  { value: "reviewer", label: "reviewer — рецензии" },
+  { value: "researcher", label: "researcher — проверки и рецензии" },
   { value: "owner", label: "owner — всё и доступы" },
 ];
 

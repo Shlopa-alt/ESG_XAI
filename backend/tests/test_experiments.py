@@ -69,12 +69,12 @@ def test_code_format_enforced(make_client) -> None:  # type: ignore[no-untyped-d
     assert c.post("/api/experiments", json={"code": "E1", "title": "плохой код"}).status_code == 422
 
 
-def test_review_requires_reviewer(make_client) -> None:  # type: ignore[no-untyped-def]
+def test_review_requires_researcher(make_client) -> None:  # type: ignore[no-untyped-def]
     res = make_client("res", "researcher")
     _create(res)
     body = {"target_code": "EXP-100", "verdict": "approve", "text": "ок"}
-    assert res.post("/api/reviews", json=body).status_code == 403
-    rev = make_client("rev", "reviewer")
+    assert make_client("rd", "reader").post("/api/reviews", json=body).status_code == 403
+    rev = make_client("rev", "researcher")
     r = rev.post("/api/reviews", json=body)
     assert r.status_code == 201
     assert r.json()["reviews"][0]["reviewer"] == "rev"

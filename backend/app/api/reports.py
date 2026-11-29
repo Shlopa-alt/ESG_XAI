@@ -2,7 +2,7 @@
 и отчёт в PDF уходит в базу знаний (ветка esg.experiments) через очередь импорта статей.
 
 Смотреть и выгружать (Word, PDF) может любой вошедший; заказать отчёт, править и отправить на
-рецензию — researcher+; одобрить и отклонить — reviewer+. Отрицательный результат публикуется
+рецензию — researcher+; одобрить и отклонить — тоже researcher+. Отрицательный результат публикуется
 наравне с положительным (правило 4).
 """
 
@@ -27,7 +27,6 @@ from app.services.qwen_queue import enqueue
 router = APIRouter(tags=["reports"])
 
 Researcher = Depends(require_role("researcher"))
-ReviewerRole = Depends(require_role("reviewer"))
 KB_BRANCH = "esg.experiments"
 
 
@@ -149,7 +148,7 @@ def submit(rid: int, db: Annotated[Session, Depends(get_db)], _user: Annotated[U
 
 @router.post("/reports/{rid}/approve", response_model=ReportOut)
 def approve(rid: int, db: Annotated[Session, Depends(get_db)], settings: Annotated[Settings, Depends(get_settings)],
-            user: Annotated[User, ReviewerRole]) -> ReportOut:
+            user: Annotated[User, Researcher]) -> ReportOut:
     """Одобрить: PDF отчёта — в папку приёма и в очередь импорта, ветка esg.experiments."""
     r = _get(db, rid)
     if r.status != "review":
@@ -189,7 +188,7 @@ def request_cr(rid: int, db: Annotated[Session, Depends(get_db)], user: Annotate
 
 @router.post("/reports/{rid}/reject", response_model=ReportOut)
 def reject(rid: int, body: RejectIn, db: Annotated[Session, Depends(get_db)],
-           user: Annotated[User, ReviewerRole]) -> ReportOut:
+           user: Annotated[User, Researcher]) -> ReportOut:
     r = _get(db, rid)
     if r.status != "review":
         raise HTTPException(status.HTTP_409_CONFLICT, "Отклонить можно отчёт на рецензии")

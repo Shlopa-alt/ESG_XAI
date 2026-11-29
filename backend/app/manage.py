@@ -57,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("set-password", help="временный пароль пользователю")
     sp.add_argument("login")
-    sp.add_argument("--role", choices=["reader", "researcher", "reviewer", "owner"])
+    sp.add_argument("--role", choices=["reader", "researcher", "owner"])
     ir = sub.add_parser("import-run", help="зарегистрировать run.json у эксперимента")
     ir.add_argument("code")
     ir.add_argument("path")

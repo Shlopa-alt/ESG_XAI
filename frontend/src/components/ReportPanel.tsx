@@ -154,7 +154,7 @@ function ReportCard({ r, role }: { r: Report; role: string | undefined }) {
     onSuccess: refresh,
   });
   const canEdit = (role === "researcher" || role === "owner") && (r.status === "draft" || r.status === "review");
-  const canReview = (role === "reviewer" || role === "owner") && r.status === "review";
+  const canReview = (role === "researcher" || role === "owner") && r.status === "review";
   const s = r.sections;
   return (
     <article className="card report">

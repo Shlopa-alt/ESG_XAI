@@ -54,9 +54,9 @@ def test_report_cycle_to_knowledge_base(make_client, exp, settings: Settings, db
     got = res.get("/api/experiments/EXP-001/reports").json()[0]
     assert got["sections"]["verdict"] == "rejected" and got["problems"] == "" and not got["writing"]
     assert res.get(f"/api/reports/{got['id']}/export.docx").status_code == 200
-    assert res.post(f"/api/reports/{got['id']}/approve").status_code == 403  # researcher не рецензент
+    assert make_client("rd", "reader").post(f"/api/reports/{got['id']}/approve").status_code == 403
     assert res.post(f"/api/reports/{got['id']}/submit").json()["status"] == "review"
-    rev = make_client("rev", "reviewer")
+    rev = make_client("rev", "researcher")
     if not Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf").exists():
         pytest.skip("нет шрифта DejaVu для PDF (он ставится в образ backend)")
     ok = rev.post(f"/api/reports/{got['id']}/approve")
@@ -72,7 +72,7 @@ def test_reject_needs_note_and_review_state(make_client, exp, settings: Settings
     job = db_session.query(QwenJob).filter_by(kind="report").one()
     res.post(f"/api/qwen/worker/{job.id}/result", headers=TOKEN, json={"status": "done", "result": {"sections": SECTIONS}})
     rid = res.get("/api/experiments/EXP-001/reports").json()[0]["id"]
-    rev = make_client("rev", "reviewer")
+    rev = make_client("rev", "researcher")
     assert rev.post(f"/api/reports/{rid}/reject", json={"note": "нет"}).status_code == 409  # ещё черновик
     res.post(f"/api/reports/{rid}/submit")
     assert rev.post(f"/api/reports/{rid}/reject", json={"note": ""}).status_code == 422

@@ -16,7 +16,7 @@ from app.services.passwords import hash_password, temporary_password
 router = APIRouter(prefix="/users", tags=["users"])
 
 OwnerOnly = Depends(require_role("owner"))
-Role = Literal["reader", "researcher", "reviewer", "owner"]
+Role = Literal["reader", "researcher", "owner"]
 
 
 class UserPatch(BaseModel):

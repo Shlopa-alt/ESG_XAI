@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-Role = Literal["reader", "researcher", "reviewer", "owner"]
+Role = Literal["reader", "researcher", "owner"]
 
 
 class Settings(BaseSettings):

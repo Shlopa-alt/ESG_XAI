@@ -27,7 +27,6 @@ from app.services.report import Report
 router = APIRouter(tags=["experiments"])
 
 Researcher = Depends(require_role("researcher"))
-ReviewerRole = Depends(require_role("reviewer"))
 
 Status = Literal["draft", "planned", "running", "review", "done", "failed"]
 Outcome = Literal["confirmed", "rejected", "inconclusive"]
@@ -309,7 +308,7 @@ def add_link(code: str, body: LinkIn, db: Annotated[Session, Depends(get_db)]) -
 def add_review(
     body: ReviewIn,
     db: Annotated[Session, Depends(get_db)],
-    user: Annotated[User, ReviewerRole],
+    user: Annotated[User, Researcher],
 ) -> ExperimentDetail:
     exp = _get(db, body.target_code)
     db.add(Review(target_type="experiment", target_id=exp.id, reviewer_id=user.id,

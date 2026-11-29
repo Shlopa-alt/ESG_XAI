@@ -55,7 +55,7 @@ def test_accept_with_done_experiment_and_approval(make_client, seeded) -> None: 
     _cr(owner)
     owner.post("/api/change-requests/CR-90/bases", json={"basis_type": "experiment",
                                                          "experiment_code": "EXP-900"})
-    rev = make_client("rev", "reviewer")
+    rev = make_client("rev", "researcher")
     assert rev.post("/api/change-requests/CR-90/reviews", json={"verdict": "approve"}).status_code == 201
     r = owner.patch("/api/change-requests/CR-90", json={"status": "accepted"})
     assert r.status_code == 200, r.text
@@ -83,7 +83,7 @@ def test_only_owner_accepts(make_client, seeded) -> None:  # type: ignore[no-unt
     assert res.patch("/api/change-requests/CR-90", json={"status": "accepted"}).status_code == 403
 
 
-def test_researcher_cannot_review_cr(make_client, seeded) -> None:  # type: ignore[no-untyped-def]
-    res = make_client("res", "researcher")
-    _cr(res)
-    assert res.post("/api/change-requests/CR-90/reviews", json={"verdict": "approve"}).status_code == 403
+def test_reader_cannot_review_cr(make_client, seeded) -> None:  # type: ignore[no-untyped-def]
+    _cr(make_client("res", "researcher"))
+    rd = make_client("rd", "reader")
+    assert rd.post("/api/change-requests/CR-90/reviews", json={"verdict": "approve"}).status_code == 403

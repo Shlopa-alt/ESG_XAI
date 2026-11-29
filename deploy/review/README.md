@@ -14,7 +14,7 @@ docker compose -f deploy/review/docker-compose.yml down -v                    # 
 
 Параметры `capture`:
 
-- `--role` — `reader`, `researcher`, `reviewer`, `owner` или `anon` (страница входа без учётной записи).
+- `--role` — `reader`, `researcher`, `owner` или `anon` (страница входа без учётной записи).
 - `--routes experiments,run` — адреса без начальной косой черты; по умолчанию все страницы роли, `none` — только сценарий.
 - `--widths 1440,768,390` — ширины экрана; по умолчанию `1440,390`.
 - `--scenario scenarios/имя.mjs` — сценарий из `.review/scenarios/`, см. ниже. Он идёт на каждой ширине.

@@ -18,11 +18,11 @@ def test_anonymous_cannot_propose(client) -> None:  # type: ignore[no-untyped-de
     assert client.post("/api/hypotheses", json=H).status_code == 401
 
 
-def test_only_reviewer_decides_and_reject_needs_reason(make_client) -> None:  # type: ignore[no-untyped-def]
+def test_only_researcher_decides_and_reject_needs_reason(make_client) -> None:  # type: ignore[no-untyped-def]
     author = make_client("reader1", "reader")
     author.post("/api/hypotheses", json=H)
     assert author.patch("/api/hypotheses/H-001", json={"status": "accepted"}).status_code == 403
-    rev = make_client("rev", "reviewer")
+    rev = make_client("rev", "researcher")
     assert rev.patch("/api/hypotheses/H-001", json={"status": "rejected"}).status_code == 422
     r = rev.patch("/api/hypotheses/H-001", json={"status": "accepted", "note": "проверяемо"})
     assert r.status_code == 200 and r.json()["decided_by"] == "rev"
@@ -34,7 +34,7 @@ def test_experiment_from_accepted_hypothesis(make_client) -> None:  # type: igno
     author.post("/api/hypotheses", json={**H, "refs": [{"kbrag_id": "doc-1", "doi": "10.1/x"}]})
     res = make_client("res", "researcher")
     assert res.post("/api/hypotheses/H-001/experiment").status_code == 409  # ещё не принята
-    make_client("rev", "reviewer").patch("/api/hypotheses/H-001", json={"status": "accepted"})
+    make_client("rev", "researcher").patch("/api/hypotheses/H-001", json={"status": "accepted"})
     assert author.post("/api/hypotheses/H-001/experiment").status_code == 403  # reader не может
     r = res.post("/api/hypotheses/H-001/experiment")
     assert r.status_code == 200, r.text
@@ -130,7 +130,7 @@ def test_link_type_and_task_title(make_client, db_session) -> None:  # type: ign
     assert c.post("/api/hypotheses", json={**H, "effect": "boosts"}).status_code == 422
 
 
-def test_weight_set_by_author_changed_by_reviewer(make_client) -> None:  # type: ignore[no-untyped-def]
+def test_weight_set_by_author_changed_by_researcher(make_client) -> None:  # type: ignore[no-untyped-def]
     author = make_client("reader1", "reader")
     r = author.post("/api/hypotheses", json={**H, "weight": 2})
     assert r.status_code == 201, r.text
@@ -138,11 +138,9 @@ def test_weight_set_by_author_changed_by_reviewer(make_client) -> None:  # type:
     plain = author.post("/api/hypotheses", json=H).json()
     assert (plain["weight"], plain["weight_set_by"]) == (None, "")
     assert author.post("/api/hypotheses", json={**H, "weight": 4}).status_code == 422
-    # автор после отправки вес не меняет — это делает рецензент
+    # автор-читатель после отправки вес не меняет — это делает исследователь
     assert author.put("/api/hypotheses/H-001/weight", json={"weight": 3}).status_code == 403
-    assert make_client("res", "researcher").put("/api/hypotheses/H-001/weight",
-                                                json={"weight": 3}).status_code == 403
-    rev = make_client("rev", "reviewer")
+    rev = make_client("rev", "researcher")
     r = rev.put("/api/hypotheses/H-001/weight", json={"weight": 3})
     assert r.status_code == 200 and (r.json()["weight"], r.json()["weight_set_by"]) == (3, "rev")
     assert rev.put("/api/hypotheses/H-001/weight", json={"weight": 0}).status_code == 422

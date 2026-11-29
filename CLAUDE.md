@@ -47,7 +47,7 @@ deploy/       docker-compose.yml, nginx.conf, .env.example
 
 ## Роли
 
-reader (чтение) · researcher (карточки, эксперименты, запуски) · reviewer (рецензии) · owner (принятие CR, версии методологии, доступы).
+reader (чтение) · researcher (карточки, эксперименты, запуски и рецензии; бывший reviewer объединён с ним) · owner (принятие CR, версии методологии, доступы).
 
 ## Агенты
 

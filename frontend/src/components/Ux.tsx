@@ -9,7 +9,6 @@ import type { RunRow } from "../pages/RunPage";
 export const ROLE_LABEL: Record<string, { name: string }> = {
   reader: { name: "читатель" },
   researcher: { name: "исследователь" },
-  reviewer: { name: "рецензент" },
   owner: { name: "администратор" },
 };
 
@@ -22,7 +21,7 @@ export function plural(n: number, one: string, few: string, many: string): strin
 }
 
 export const canRun = (role: string | undefined) => role === "researcher" || role === "owner";
-export const canReview = (role: string | undefined) => role === "reviewer" || role === "owner";
+export const canReview = (role: string | undefined) => role === "researcher" || role === "owner";
 
 /** Горизонтальный индикатор шагов: пройденные, текущий, будущие. */
 export function Stepper({

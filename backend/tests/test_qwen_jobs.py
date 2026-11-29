@@ -14,7 +14,7 @@ def settings() -> Settings:
 
 
 def test_only_owner_sees_and_adds(make_client) -> None:  # type: ignore[no-untyped-def]
-    for role in ("reader", "researcher", "reviewer"):
+    for role in ("reader", "researcher"):
         c = make_client(f"u-{role}", role)
         assert c.post("/api/qwen/jobs", json={"kind": "ping"}).status_code == 403
         assert c.get("/api/qwen/jobs").status_code == 403

@@ -339,9 +339,9 @@ describe("Карточка идеи", () => {
     expect(screen.getByText("не указано")).toBeInTheDocument();
   });
 
-  it("сила связи видна с автором; рецензент меняет её, исследователь — нет", async () => {
+  it("сила связи видна с автором; исследователь меняет её, читатель — нет", async () => {
     const h = { ...HYP, refs: [], status: "proposed", weight: 2, weight_set_by: "[автор]" };
-    api({ hypotheses: [h] });
+    api({ hypotheses: [h], me: { ...USER, role: "reader" } });
     renderAt("/hypotheses");
     expect(await screen.findByText(/поставил \[автор\]/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Изменить" })).not.toBeInTheDocument();
@@ -351,10 +351,10 @@ describe("Карточка идеи", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn((url: string, init?: RequestInit) => {
-        if (url.includes("/auth/me")) return Promise.resolve(json({ ...USER, role: "reviewer" }));
+        if (url.includes("/auth/me")) return Promise.resolve(json({ ...USER, role: "researcher" }));
         if (init?.method === "PUT") {
           puts.push({ url, body: JSON.parse(String(init.body)) });
-          return Promise.resolve(json({ ...h, weight: 3, weight_set_by: "[рецензент]" }));
+          return Promise.resolve(json({ ...h, weight: 3, weight_set_by: "[исследователь]" }));
         }
         if (url.includes("/hypotheses")) return Promise.resolve(json([h]));
         return Promise.resolve(json([]));
@@ -369,7 +369,11 @@ describe("Карточка идеи", () => {
 
   it("источники раскрыты сразу при любом статусе идеи", async () => {
     const refs = [{ kind: "article", kbrag_id: "d", title: "[статья]", doi: "", quote: "[цитата]" }];
-    api({ hypotheses: [{ ...HYP, status: "proposed", refs }, { ...HYP, code: "H-002", title: "[вторая]", status: "testing", refs }] });
+    // читатель: у исследователя список сразу сужается до «ждут меня»
+    api({
+      hypotheses: [{ ...HYP, status: "proposed", refs }, { ...HYP, code: "H-002", title: "[вторая]", status: "testing", refs }],
+      me: { ...USER, role: "reader" },
+    });
     renderAt("/hypotheses");
     await screen.findByText("[идея]");
     const all = screen.getAllByText(/Источники в банке статей/).map((el) => el.closest("details"));
