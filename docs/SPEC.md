@@ -31,7 +31,7 @@
 ## 3. Модель данных
 
 ```
-User(id, login, full_name, email, role[reader|researcher|reviewer|owner], nda_access bool)
+User(id, login, full_name, email, role[reader|researcher|owner], nda_access bool)
 
 -- Статьи, фрагменты, факты и граф хранит KBRAG; платформа держит только ссылки на них.
 KbRef(id, kind[article|fact|entity], kbrag_id, kb_path, title, doi, quote, page,
@@ -108,7 +108,7 @@ GET             /experiment-proposals/wait?hypothesis= (что с предлож
 POST            /experiment-proposals/request          (попросить Qwen ещё раз; researcher+)
 GET/POST        /experiments/{code}/reports            (отчёты; POST — заказать новую версию, researcher+)
 PATCH           /reports/{id}                          (правка текста, researcher+)
-POST            /reports/{id}/{submit|approve|reject}  (на рецензию — researcher+; одобрить и в базу знаний, отклонить с note — reviewer+)
+POST            /reports/{id}/{submit|approve|reject}  (на рецензию — researcher+; одобрить и в базу знаний, отклонить с note — тоже researcher+)
 GET             /reports/{id}/export.{docx|pdf}
 POST            /reports/{id}/cr                       (попросить Qwen предложить CR по одобренному отчёту, researcher+)
 POST            /qwen/worker/{heartbeat|requeue|peek|next|{id}/result}   (обработчик Qwen, X-Qwen-Token)
@@ -124,10 +124,10 @@ POST            /datasets/{code}/snapshots            (загрузка срез
 GET/POST        /hypotheses                          (POST — любой вошедший)
 POST            /hypotheses/similar   {title, statement}  (похожие уже предложенные идеи — подсказка до отправки; любой вошедший)
                 -- у проверенной идеи tried: {experiment, status, outcome, datasets, methods, other_datasets, other_methods}
-PUT             /hypotheses/{code}/weight  {weight: 1|2|3|null}  (сила связи; reviewer, owner)
+PUT             /hypotheses/{code}/weight  {weight: 1|2|3|null}  (сила связи; researcher, owner)
 GET             /hypotheses/{code}
 POST            /hypotheses/{code}/refs              (автор или researcher+)
-PATCH           /hypotheses/{code}                   (reviewer/owner: accepted | rejected с причиной)
+PATCH           /hypotheses/{code}                   (researcher/owner: accepted | rejected с причиной)
 POST            /hypotheses/{code}/experiment        (researcher/owner: эксперимент из принятой)
 
 GET/POST        /experiments          ?status=&direction=

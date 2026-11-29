@@ -12,7 +12,7 @@ export function Studio() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const me = useMe();
-  const canEdit = me.data?.role !== "reader" && me.data?.role !== "reviewer";
+  const canEdit = me.data?.role !== "reader";
   const list = useQuery({ queryKey: ["studio", "list"], queryFn: listScenarios });
   const [title, setTitle] = useState("");
   const create = useMutation({

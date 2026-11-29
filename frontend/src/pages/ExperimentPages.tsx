@@ -441,7 +441,7 @@ export function Experiment() {
     );
   }
   const e = q.data;
-  const canReview = me.data?.role === "reviewer" || me.data?.role === "owner";
+  const canReview = me.data?.role === "researcher" || me.data?.role === "owner";
   const canEdit = me.data?.role === "researcher" || me.data?.role === "owner";
   const report = toReport(e.report);
   const charts = report.charts;

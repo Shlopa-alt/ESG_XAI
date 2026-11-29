@@ -183,7 +183,7 @@ function CrCard({ cr, role }: { cr: ChangeRequest; role: string | undefined }) {
         </ul>
       )}
       {open && cr.blockers.length > 0 && <p className="blockers">Принять нельзя: {cr.blockers.join("; ")}.</p>}
-      {open && (role === "reviewer" || role === "owner") && (
+      {open && (role === "researcher" || role === "owner") && (
         <details>
           <summary>Написать рецензию</summary>
           <div className="review-form">

@@ -71,7 +71,7 @@ def test_correlation_scan_params() -> None:
 
 
 def test_accept_queues_qwen_proposal(make_client, snapshot: int, db_session: Session) -> None:  # type: ignore[no-untyped-def]
-    rev = make_client("rev", "reviewer")
+    rev = make_client("rev", "researcher")
     assert rev.patch("/api/hypotheses/H-001", json={"status": "accepted"}).status_code == 200
     job = db_session.query(QwenJob).filter_by(kind="experiment").one()
     assert job.payload == {"hypothesis": "H-001"} and job.trigger == "hypothesis"

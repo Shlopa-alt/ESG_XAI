@@ -21,7 +21,7 @@ def test_kb_requires_login(client: TestClient, calls: list[tuple[str, str]]) -> 
     assert calls == []
 
 
-@pytest.mark.parametrize("role", ["reader", "researcher", "reviewer", "owner"])
+@pytest.mark.parametrize("role", ["reader", "researcher", "owner"])
 def test_kb_readable_by_any_role(make_client, calls, role: str) -> None:  # type: ignore[no-untyped-def]
     c = make_client("u-" + role, role)
     r = c.get("/api/kb/stats", params={"kb": "esg"})

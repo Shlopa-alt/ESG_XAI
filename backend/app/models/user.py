@@ -3,7 +3,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
 
-ROLES = ("reader", "researcher", "reviewer", "owner")
+ROLES = ("reader", "researcher", "owner")
 
 
 class User(Base):

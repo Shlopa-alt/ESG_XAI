@@ -104,7 +104,7 @@ def test_text_editable_until_approval(make_client, report: int, db_session: Sess
     assert make_client("rd", "reader").patch(f"/api/change-requests/{code}", json={"title": "чужая правка"}).status_code == 403
     r = res.patch(f"/api/change-requests/{code}", json={"title": "Сверять три рейтинга", "description": "ρ = 0,27"})
     assert r.status_code == 200 and r.json()["title"] == "Сверять три рейтинга" and r.json()["status"] == "proposed"
-    rev = make_client("rev", "reviewer")
+    rev = make_client("rev", "researcher")
     rev.post(f"/api/change-requests/{code}/reviews", json={"verdict": "approve"})
     assert res.patch(f"/api/change-requests/{code}", json={"title": "после одобрения"}).status_code == 409
     owner = make_client("boss", "owner")
@@ -118,7 +118,7 @@ def test_approve_with_methodology_enqueues_cr(make_client, report: int, db_sessi
         pytest.skip("нет шрифта DejaVu для PDF (он ставится в образ backend)")
     db_session.get(ExperimentReport, report).status = "review"
     db_session.commit()
-    assert make_client("rev", "reviewer").post(f"/api/reports/{report}/approve").status_code == 200
+    assert make_client("rev", "researcher").post(f"/api/reports/{report}/approve").status_code == 200
     job = db_session.query(QwenJob).filter_by(kind="cr").one()
     assert job.payload == {"report": report} and job.trigger == "report"
 

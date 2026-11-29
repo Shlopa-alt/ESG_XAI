@@ -6,7 +6,7 @@ from app.db import SessionLocal
 from app.models import User
 
 with SessionLocal() as db:
-    for role in ("reader", "researcher", "reviewer", "owner"):
+    for role in ("reader", "researcher", "owner"):
         login = f"review-{role}"
         if db.scalar(select(User).where(User.login == login)) is None:
             db.add(User(login=login, full_name=login, email="", role=role))

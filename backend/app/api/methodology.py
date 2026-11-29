@@ -29,7 +29,6 @@ from app.services.experiments import DomainError
 router = APIRouter(tags=["methodology"])
 
 Researcher = Depends(require_role("researcher"))
-ReviewerRole = Depends(require_role("reviewer"))
 
 
 class SectionOut(BaseModel):
@@ -346,7 +345,7 @@ def add_basis(code: str, body: BasisIn, db: Annotated[Session, Depends(get_db)])
              status_code=status.HTTP_201_CREATED)
 def review_cr(
     code: str, body: CrReviewIn, db: Annotated[Session, Depends(get_db)],
-    user: Annotated[User, ReviewerRole],
+    user: Annotated[User, Researcher],
 ) -> CrOut:
     cr = _cr(db, code)
     db.add(Review(target_type="cr", target_id=cr.id, reviewer_id=user.id,
@@ -383,7 +382,7 @@ def patch_cr(
         return _cr_out(db, cr)
     if body.status in ("accepted", "rejected") and user.role != "owner":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Принимает и отклоняет CR только owner")
-    if body.status == "review" and user.role not in ("researcher", "reviewer", "owner"):
+    if body.status == "review" and user.role not in ("researcher", "owner"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Недостаточно прав")
     if body.status == "accepted":
         try:

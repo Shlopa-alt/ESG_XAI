@@ -1,4 +1,4 @@
-"""Гипотезы: предложить может любой вошедший; принять или отклонить — reviewer/owner;
+"""Гипотезы: предложить может любой вошедший; принять или отклонить — researcher/owner;
 проверить экспериментом — researcher/owner."""
 
 from datetime import datetime
@@ -22,7 +22,6 @@ from app.services.qwen_queue import enqueue
 router = APIRouter(prefix="/hypotheses", tags=["hypotheses"])
 
 Researcher = Depends(require_role("researcher"))
-ReviewerRole = Depends(require_role("reviewer"))
 
 
 class RefIn(BaseModel):
@@ -227,7 +226,7 @@ def add_ref(
 @router.put("/{code}/weight", response_model=HypothesisOut)
 def set_weight(
     code: str, body: WeightIn, db: Annotated[Session, Depends(get_db)],
-    user: Annotated[User, ReviewerRole],
+    user: Annotated[User, Researcher],
 ) -> HypothesisOut:
     """Вес связи меняет рецензент (или owner) при любом статусе; автор ставит его при отправке."""
     h = _get(db, code)
@@ -240,7 +239,7 @@ def set_weight(
 @router.patch("/{code}", response_model=HypothesisOut)
 def decide(
     code: str, body: DecisionIn, db: Annotated[Session, Depends(get_db)],
-    user: Annotated[User, ReviewerRole],
+    user: Annotated[User, Researcher],
 ) -> HypothesisOut:
     h = _get(db, code)
     if h.status != "proposed":

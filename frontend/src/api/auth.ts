@@ -1,4 +1,4 @@
-export type Role = "reader" | "researcher" | "reviewer" | "owner";
+export type Role = "reader" | "researcher" | "owner";
 
 export interface User {
   id: number;
